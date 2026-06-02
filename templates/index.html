@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MLD QuoteGen — Générateur de présentations</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --mld-blue: #00B4D8;
+      --mld-dark: #1a1a2e;
+      --mld-gray: #f4f6f9;
+      --accent: #0077B6;
+      --text: #2d3748;
+      --border: #e2e8f0;
+      --success: #38a169;
+      --error: #e53e3e;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--mld-gray);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--mld-dark);
+      color: white;
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+
+    header .logo-text {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    header .logo-text span {
+      color: var(--mld-blue);
+    }
+
+    header .subtitle {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      margin-left: auto;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 0 24px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--mld-dark);
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: #718096;
+      font-size: 16px;
+      max-width: 560px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .steps {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 36px;
+      justify-content: center;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #718096;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--mld-blue);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-arrow { color: #cbd5e0; font-size: 16px; }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--mld-dark);
+    }
+
+    .card h2 .icon {
+      font-size: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    label .optional {
+      font-weight: 400;
+      color: #a0aec0;
+      font-size: 12px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="file"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+      color: var(--text);
+      background: white;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: var(--mld-blue);
+    }
+
+    .file-drop {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .file-drop:hover, .file-drop.drag-over {
+      border-color: var(--mld-blue);
+      background: rgba(0, 180, 216, 0.04);
+    }
+
+    .file-drop input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .file-drop .drop-icon { font-size: 32px; margin-bottom: 8px; }
+    .file-drop .drop-text { font-size: 14px; color: #718096; }
+    .file-drop .drop-hint { font-size: 12px; color: #a0aec0; margin-top: 4px; }
+
+    .file-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #f7fafc;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .file-item .file-icon { font-size: 16px; }
+    .file-item .file-name { flex: 1; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-item .file-size { color: #a0aec0; font-size: 12px; }
+    .file-item .remove-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #e53e3e;
+      font-size: 16px;
+      padding: 0 4px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .option-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .option-card:hover {
+      border-color: var(--mld-blue);
+    }
+
+    .option-card input[type="radio"] {
+      display: none;
+    }
+
+    .option-card.selected {
+      border-color: var(--mld-blue);
+      background: rgba(0, 180, 216, 0.06);
+    }
+
+    .option-card .opt-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .option-card .opt-desc {
+      font-size: 12px;
+      color: #718096;
+      line-height: 1.4;
+    }
+
+    .option-card .opt-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-fast { background: #c6f6d5; color: #276749; }
+    .badge-ai { background: #bee3f8; color: #2b6cb0; }
+
+    .btn-generate {
+      width: 100%;
+      padding: 16px;
+      background: var(--mld-dark);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-generate:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(0, 119, 182, 0.4);
+    }
+
+    .btn-generate:disabled {
+      background: #a0aec0;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--mld-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 20px;
+      text-align: left;
+      max-width: 320px;
+      margin: 20px auto 0;
+    }
+
+    .loading-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #a0aec0;
+      transition: color 0.3s;
+    }
+
+    .loading-step.active { color: var(--text); }
+    .loading-step.done { color: var(--success); }
+
+    .loading-step .step-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .loading-step.active .step-dot { background: var(--mld-blue); animation: pulse 1s infinite; }
+    .loading-step.done .step-dot { background: var(--success); }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .alert {
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .alert-error { background: #fff5f5; border: 1px solid #fed7d7; color: #c53030; }
+    .alert-info { background: #ebf8ff; border: 1px solid #bee3f8; color: #2b6cb0; }
+
+    .api-key-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .api-key-row input { flex: 1; }
+
+    .toggle-vis {
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+
+    .info-box {
+      background: #f0fff4;
+      border: 1px solid #9ae6b4;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #276749;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-text">MLD <span>QuoteGen</span></div>
+  <div class="subtitle">Générateur de présentations produits</div>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <h1>De votre devis Odoo à une belle présentation client</h1>
+    <p>Importez votre devis, les fiches fournisseur et le logo client. L'IA génère automatiquement une présentation visuelle professionnelle.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div> Devis Odoo</div>
+    <div class="step-arrow">→</div>
+    <div class="step"><div class="step-num">2</div> Fiches produit</div>
+    <div class="step-arrow">→</div>
+    <div class="step"><div class="step-num">3</div> Logo client</div>
+    <div class="step-arrow">→</div>
+    <div class="step"><div class="step-num">4</div> Présentation ✨</div>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-error">⚠️ {{ error }}</div>
+  {% endif %}
+
+  <form id="mainForm" method="POST" action="/generate" enctype="multipart/form-data">
+
+    <!-- API Key -->
+    <div class="card">
+      <h2><span class="icon">🔑</span> Configuration Claude AI</h2>
+      <div class="form-group">
+        <label>Clé API Anthropic (Claude)</label>
+        <div class="api-key-row">
+          <input type="password" name="api_key" id="apiKey" placeholder="sk-ant-..." required value="{{ api_key or '' }}">
+          <button type="button" class="toggle-vis" onclick="toggleApiKey()">👁</button>
+        </div>
+        <div class="info-box" style="margin-top:8px">
+          Votre clé API reste sur votre serveur et n'est jamais stockée. Obtenez-la sur <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Nom du client / Projet</label>
+        <input type="text" name="client_name" placeholder="Ex: Derbigum – Goodies 2026" value="{{ client_name or '' }}">
+      </div>
+    </div>
+
+    <!-- Quote PDF -->
+    <div class="card">
+      <h2><span class="icon">📄</span> Devis Odoo (PDF)</h2>
+      <div class="form-group">
+        <div class="file-drop" id="quoteDrop" ondragover="handleDrag(event, 'quoteDrop')" ondragleave="removeDrag('quoteDrop')" ondrop="handleDrop(event, 'quoteFile', 'quoteList', false)">
+          <input type="file" name="quote_pdf" id="quoteFile" accept=".pdf" onchange="showFiles(this, 'quoteList', false)">
+          <div class="drop-icon">📋</div>
+          <div class="drop-text">Glissez votre PDF Odoo ici, ou cliquez pour choisir</div>
+          <div class="drop-hint">Export PDF du devis/commande Odoo • 1 fichier</div>
+        </div>
+        <div class="file-list" id="quoteList"></div>
+      </div>
+    </div>
+
+    <!-- Supplier Sheets -->
+    <div class="card">
+      <h2><span class="icon">🏭</span> Fiches produit fournisseur <span style="font-size:13px;font-weight:400;color:#718096">(une par produit)</span></h2>
+      <div class="alert alert-info">
+        💡 Uploadez les fiches dans le même ordre que les produits dans le devis. Chaque fiche = un produit du devis.
+      </div>
+      <div class="form-group" style="margin-top:16px">
+        <div class="file-drop" id="sheetsDrop" ondragover="handleDrag(event, 'sheetsDrop')" ondragleave="removeDrag('sheetsDrop')" ondrop="handleDrop(event, 'sheetsFiles', 'sheetsList', true)">
+          <input type="file" name="supplier_sheets" id="sheetsFiles" accept=".pdf" multiple onchange="showFiles(this, 'sheetsList', true)">
+          <div class="drop-icon">📁</div>
+          <div class="drop-text">Glissez les fiches fournisseur (PDF), ou cliquez</div>
+          <div class="drop-hint">Plusieurs fichiers autorisés • PDFs avec photos et specs</div>
+        </div>
+        <div class="file-list" id="sheetsList"></div>
+      </div>
+    </div>
+
+    <!-- Logo -->
+    <div class="card">
+      <h2><span class="icon">🎨</span> Logo client <span class="optional">(optionnel)</span></h2>
+      <div class="form-group">
+        <div class="file-drop" id="logoDrop" ondragover="handleDrag(event, 'logoDrop')" ondragleave="removeDrag('logoDrop')" ondrop="handleDrop(event, 'logoFile', 'logoList', false)">
+          <input type="file" name="client_logo" id="logoFile" accept=".png,.jpg,.jpeg,.svg,.webp" onchange="showFiles(this, 'logoList', false)">
+          <div class="drop-icon">🖼️</div>
+          <div class="drop-text">Logo du client (PNG avec transparence recommandé)</div>
+          <div class="drop-hint">PNG, JPG, SVG • Fond transparent idéal pour le placement</div>
+        </div>
+        <div class="file-list" id="logoList"></div>
+      </div>
+
+      <hr class="section-divider">
+
+      <div class="form-group">
+        <label>Mode de placement du logo</label>
+        <div class="options-grid">
+          <label class="option-card selected" id="opt-simple" onclick="selectOption('simple')">
+            <input type="radio" name="mockup_mode" value="simple" checked>
+            <div class="opt-badge badge-fast">RAPIDE</div>
+            <div class="opt-title">Superposition simple</div>
+            <div class="opt-desc">Logo placé automatiquement à la bonne position selon les specs du devis. Rendu propre et immédiat.</div>
+          </label>
+          <label class="option-card" id="opt-ai" onclick="selectOption('ai')">
+            <input type="radio" name="mockup_mode" value="ai">
+            <div class="opt-badge badge-ai">PREMIUM</div>
+            <div class="opt-title">Rendu amélioré IA</div>
+            <div class="opt-desc">Composite optimisé avec ombre portée, blend naturel. Rendu plus réaliste et professionnel.</div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Output format -->
+    <div class="card">
+      <h2><span class="icon">📤</span> Format de sortie</h2>
+      <div class="options-grid">
+        <label class="option-card selected" id="fmt-html" onclick="selectFormat('html')">
+          <input type="radio" name="output_format" value="html" checked>
+          <div class="opt-badge badge-fast">WEB</div>
+          <div class="opt-title">Présentation HTML</div>
+          <div class="opt-desc">Page web interactive, partageable par email ou lien. S'ouvre dans le navigateur.</div>
+        </label>
+        <label class="option-card" id="fmt-pdf" onclick="selectFormat('pdf')">
+          <input type="radio" name="output_format" value="pdf">
+          <div class="opt-badge badge-ai">DOCUMENT</div>
+          <div class="opt-title">Export PDF</div>
+          <div class="opt-desc">Document PDF prêt à imprimer ou envoyer en pièce jointe email.</div>
+        </label>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-generate" id="generateBtn">
+      <span>✨</span> Générer la présentation
+    </button>
+  </form>
+
+  <div class="loading" id="loadingDiv">
+    <div class="spinner"></div>
+    <h3 style="margin-bottom:8px;color:var(--mld-dark)">Génération en cours…</h3>
+    <p style="color:#718096;font-size:14px">Cela prend généralement 15 à 30 secondes</p>
+    <div class="loading-steps">
+      <div class="loading-step active" id="ls1"><div class="step-dot"></div> Extraction du texte des PDFs</div>
+      <div class="loading-step" id="ls2"><div class="step-dot"></div> Analyse du devis avec Claude AI</div>
+      <div class="loading-step" id="ls3"><div class="step-dot"></div> Extraction des images produit</div>
+      <div class="loading-step" id="ls4"><div class="step-dot"></div> Placement du logo sur les produits</div>
+      <div class="loading-step" id="ls5"><div class="step-dot"></div> Génération de la présentation</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showFiles(input, listId, multiple) {
+  const list = document.getElementById(listId);
+  list.innerHTML = '';
+  const files = Array.from(input.files);
+  files.forEach((file, i) => {
+    const size = file.size < 1024*1024
+      ? (file.size/1024).toFixed(0) + ' KB'
+      : (file.size/1024/1024).toFixed(1) + ' MB';
+    list.innerHTML += `<div class="file-item">
+      <span class="file-icon">📄</span>
+      <span class="file-name">${file.name}</span>
+      <span class="file-size">${size}</span>
+    </div>`;
+  });
+}
+
+function handleDrag(e, id) {
+  e.preventDefault();
+  document.getElementById(id).classList.add('drag-over');
+}
+
+function removeDrag(id) {
+  document.getElementById(id).classList.remove('drag-over');
+}
+
+function handleDrop(e, inputId, listId, multiple) {
+  e.preventDefault();
+  const input = document.getElementById(inputId);
+  const dt = new DataTransfer();
+  Array.from(e.dataTransfer.files).forEach(f => dt.items.add(f));
+  input.files = dt.files;
+  showFiles(input, listId, multiple);
+  removeDrag(e.currentTarget.id);
+}
+
+function toggleApiKey() {
+  const inp = document.getElementById('apiKey');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function selectOption(val) {
+  document.querySelectorAll('.option-card[id^="opt-"]').forEach(c => c.classList.remove('selected'));
+  document.getElementById('opt-' + val).classList.add('selected');
+}
+
+function selectFormat(val) {
+  document.querySelectorAll('.option-card[id^="fmt-"]').forEach(c => c.classList.remove('selected'));
+  document.getElementById('fmt-' + val).classList.add('selected');
+}
+
+// Loading animation
+let lsStep = 1;
+function advanceLoadingStep() {
+  if (lsStep > 1) {
+    document.getElementById('ls' + (lsStep-1)).classList.remove('active');
+    document.getElementById('ls' + (lsStep-1)).classList.add('done');
+  }
+  if (lsStep <= 5) {
+    document.getElementById('ls' + lsStep).classList.add('active');
+    lsStep++;
+    setTimeout(advanceLoadingStep, 4000);
+  }
+}
+
+document.getElementById('mainForm').addEventListener('submit', function(e) {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) { alert('Veuillez entrer votre clé API Anthropic.'); e.preventDefault(); return; }
+
+  document.getElementById('generateBtn').disabled = true;
+  document.getElementById('loadingDiv').style.display = 'block';
+  document.getElementById('mainForm').style.opacity = '0.5';
+  document.getElementById('mainForm').style.pointerEvents = 'none';
+  lsStep = 1;
+  advanceLoadingStep();
+});
+</script>
+
+</body>
+</html>

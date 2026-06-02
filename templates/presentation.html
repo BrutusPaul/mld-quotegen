@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ client_name }} — Offre MLD Product Media</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --mld-blue: #00B4D8;
+      --mld-teal: #0096B7;
+      --mld-dark: #1a1a2e;
+      --mld-light: #f8fafb;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --tag-bg: #eff6ff;
+      --tag-color: #1d4ed8;
+      --price-color: #0096B7;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: var(--mld-light);
+      color: var(--text);
+    }
+
+    /* ── COVER PAGE ── */
+    .cover {
+      min-height: 100vh;
+      background: var(--mld-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 60px 40px;
+    }
+
+    .cover::before {
+      content: '';
+      position: absolute;
+      top: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,180,216,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cover::after {
+      content: '';
+      position: absolute;
+      bottom: -150px; left: -150px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(0,150,183,0.10) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Decorative triangles (MLD brand) */
+    .tri-deco {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    .tri-deco .tri {
+      width: 0; height: 0;
+      border-style: solid;
+    }
+
+    .cover-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 700px;
+    }
+
+    .mld-logo {
+      margin-bottom: 48px;
+    }
+
+    .mld-logo-svg {
+      height: 52px;
+      width: auto;
+    }
+
+    {% if client_logo_b64 %}
+    .client-logo-cover {
+      max-height: 100px;
+      max-width: 300px;
+      margin-bottom: 40px;
+      filter: brightness(0) invert(1);
+      object-fit: contain;
+    }
+    {% endif %}
+
+    .cover h1 {
+      font-size: 42px;
+      font-weight: 800;
+      color: white;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+    }
+
+    .cover h1 em {
+      font-style: normal;
+      color: var(--mld-blue);
+    }
+
+    .cover .tagline {
+      font-size: 18px;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 48px;
+      font-weight: 300;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .cover-meta-item {
+      text-align: center;
+    }
+
+    .cover-meta-item .val {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--mld-blue);
+      display: block;
+    }
+
+    .cover-meta-item .lbl {
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .cover-footer {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.35);
+    }
+
+    /* ── PRODUCT SECTION ── */
+    .section {
+      padding: 60px 40px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .section-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--mld-dark);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--mld-dark);
+      letter-spacing: -0.5px;
+    }
+
+    .section-title span {
+      color: var(--mld-teal);
+    }
+
+    /* ── PRODUCT CARD ── */
+    .product-card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-bottom: 32px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      min-height: 320px;
+    }
+
+    @media (max-width: 700px) {
+      .product-card { grid-template-columns: 1fr; }
+    }
+
+    .product-image-area {
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 280px;
+    }
+
+    .product-image-area img {
+      max-width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      padding: 24px;
+    }
+
+    .product-image-area .no-image {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .product-image-area .no-image .icon { font-size: 48px; }
+
+    .product-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--mld-dark);
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .product-info {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-number {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mld-blue);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+    }
+
+    .product-name {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--mld-dark);
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+
+    .product-description {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .spec-item {
+      background: var(--mld-light);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .spec-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+
+    .spec-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .marking-section {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+
+    .marking-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--mld-teal);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .marking-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      background: white;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .pricing-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: auto;
+    }
+
+    .qty-info {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .qty-info strong { color: var(--text); font-size: 15px; }
+
+    .price-block {
+      text-align: right;
+    }
+
+    .unit-price {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .total-price {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--price-color);
+      letter-spacing: -1px;
+    }
+
+    .total-price .currency {
+      font-size: 16px;
+      font-weight: 600;
+      vertical-align: super;
+      letter-spacing: 0;
+    }
+
+    /* ── SUMMARY TABLE ── */
+    .summary-section {
+      background: var(--mld-dark);
+      color: white;
+      padding: 60px 40px;
+    }
+
+    .summary-section h2 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      color: white;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .summary-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.4);
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .summary-table td {
+      padding: 14px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      vertical-align: top;
+    }
+
+    .summary-table tr:last-child td { border-bottom: none; }
+
+    .summary-table .td-num {
+      font-size: 12px;
+      color: var(--mld-blue);
+      font-weight: 700;
+    }
+
+    .summary-table .td-name { font-weight: 600; }
+    .summary-table .td-marking { color: rgba(255,255,255,0.6); font-size: 12px; }
+    .summary-table .td-qty { color: rgba(255,255,255,0.8); }
+    .summary-table .td-price { font-weight: 700; color: var(--mld-blue); text-align: right; }
+
+    .summary-total-row {
+      background: rgba(0, 180, 216, 0.15);
+      border-radius: 10px;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 16px;
+      border-top: 2px solid rgba(0, 180, 216, 0.4);
+      margin-top: 8px;
+    }
+
+    .summary-total .label {
+      font-size: 14px;
+      color: rgba(255,255,255,0.6);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .summary-total .amount {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--mld-blue);
+    }
+
+    /* ── FOOTER ── */
+    .pres-footer {
+      background: white;
+      padding: 32px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .pres-footer .mld-sig {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .pres-footer .mld-sig strong { color: var(--text); font-size: 14px; }
+
+    .conditions {
+      background: #f8fafc;
+      padding: 24px 40px;
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.7;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── PRINT ── */
+    @media print {
+      .no-print { display: none !important; }
+      .cover { min-height: auto; padding: 40px; page-break-after: always; }
+      .product-card { page-break-inside: avoid; }
+    }
+
+    /* ── FLOATING ACTIONS ── */
+    .fab-bar {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 100;
+    }
+
+    .fab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .fab:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+
+    .fab-print { background: var(--mld-dark); color: white; }
+    .fab-back { background: white; color: var(--text); }
+  </style>
+</head>
+<body>
+
+<!-- Floating actions -->
+<div class="fab-bar no-print">
+  <button class="fab fab-print" onclick="window.print()">🖨️ Imprimer / PDF</button>
+  <a class="fab fab-back" href="/">← Nouveau</a>
+</div>
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <div class="tri-deco">
+    {% for i in range(12) %}
+    <div class="tri" style="
+      border-width: {{ 30 + i*8 }}px {{ 52 + i*14 }}px 0 0;
+      border-color: rgba(255,255,255,0.5) transparent transparent transparent;
+      margin-right: {{ i * 4 }}px;
+    "></div>
+    {% endfor %}
+  </div>
+
+  <div class="cover-content">
+    <!-- MLD Logo (SVG inline) -->
+    <div class="mld-logo">
+      <svg class="mld-logo-svg" viewBox="0 0 180 60" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="0,50 25,10 50,50" fill="none" stroke="#00B4D8" stroke-width="3"/>
+        <polygon points="15,50 40,10 65,50" fill="none" stroke="#00B4D8" stroke-width="3"/>
+        <text x="72" y="48" font-family="Inter,sans-serif" font-weight="800" font-size="36" fill="white">MLD</text>
+      </svg>
+    </div>
+
+    {% if client_logo_b64 %}
+    <img src="data:image/png;base64,{{ client_logo_b64 }}" class="client-logo-cover" alt="Logo client">
+    {% endif %}
+
+    <h1>Offre produits<br><em>{{ client_name }}</em></h1>
+    <p class="tagline">MLD Product Media — Votre partenaire en produits promotionnels</p>
+
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <span class="val">{{ products|length }}</span>
+        <span class="lbl">produits</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="val">{{ total_units }}</span>
+        <span class="lbl">unités</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="val">{{ "%.2f"|format(grand_total) }} €</span>
+        <span class="lbl">total HTVA</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="val">{{ date }}</span>
+        <span class="lbl">date</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <span>MLD Product Media srl</span>
+    <span>•</span>
+    <span>Rue de la Légende 45a, 4140 Sprimont</span>
+    <span>•</span>
+    <span>www.mldconcept.com</span>
+  </div>
+</div>
+
+<!-- PRODUCT PAGES -->
+<div class="section">
+
+  {% for product in products %}
+  <div class="product-card">
+    <!-- Image area -->
+    <div class="product-image-area">
+      {% if product.image_b64 %}
+        <img src="data:image/png;base64,{{ product.image_b64 }}" alt="{{ product.name }}">
+        {% if product.has_logo %}
+        <div class="product-badge">✓ Logo client</div>
+        {% endif %}
+      {% else %}
+        <div class="no-image">
+          <span class="icon">🖼️</span>
+          <span>Image non disponible</span>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Info area -->
+    <div class="product-info">
+      <div class="product-number">Produit {{ loop.index }}</div>
+      <div class="product-name">{{ product.name }}</div>
+      {% if product.description %}
+      <div class="product-description">{{ product.description }}</div>
+      {% endif %}
+
+      <!-- Specs grid -->
+      <div class="specs-grid">
+        {% if product.color %}
+        <div class="spec-item">
+          <div class="spec-label">Couleur</div>
+          <div class="spec-value">{{ product.color }}</div>
+        </div>
+        {% endif %}
+        {% if product.sizes %}
+        <div class="spec-item">
+          <div class="spec-label">Tailles</div>
+          <div class="spec-value">{{ product.sizes }}</div>
+        </div>
+        {% endif %}
+        {% if product.delivery_days %}
+        <div class="spec-item" style="grid-column: span 2">
+          <div class="spec-label">Délai</div>
+          <div class="spec-value">{{ product.delivery_days }}</div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Marking / Personalization -->
+      {% if product.marking %}
+      <div class="marking-section">
+        <div class="marking-title">🎨 Personnalisation</div>
+        <div class="marking-tags">
+          {% if product.marking.technique %}
+          <span class="tag">📌 {{ product.marking.technique | capitalize }}</span>
+          {% endif %}
+          {% if product.marking.nb_colors %}
+          <span class="tag">🎨 {{ product.marking.nb_colors }} couleur{{ 's' if product.marking.nb_colors > 1 }}</span>
+          {% endif %}
+          {% for pos in (product.marking.positions or []) %}
+          <span class="tag">📍 {{ pos }}</span>
+          {% endfor %}
+          {% if product.marking.zone_sizes %}
+          <span class="tag">📐 {{ product.marking.zone_sizes }}</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Pricing -->
+      <div class="pricing-row">
+        <div class="qty-info">
+          Quantité : <strong>{{ product.quantity }} pcs</strong>
+          {% if product.unit_price %}
+          <br><span style="font-size:12px">{{ "%.3f"|format(product.unit_price) }} € / pc HTVA</span>
+          {% endif %}
+        </div>
+        {% if product.total_price %}
+        <div class="price-block">
+          <div class="unit-price">Total HTVA</div>
+          <div class="total-price">
+            <span class="currency">€</span>{{ "%.2f"|format(product.total_price) }}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+  {% endfor %}
+
+</div>
+
+<!-- SUMMARY TABLE -->
+<div class="summary-section">
+  <h2>Récapitulatif de l'offre</h2>
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Produit</th>
+        <th>Personnalisation</th>
+        <th>Qté</th>
+        <th>P.U.</th>
+        <th style="text-align:right">Total HTVA</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for product in products %}
+      <tr>
+        <td class="td-num">{{ loop.index }}</td>
+        <td class="td-name">{{ product.name }}</td>
+        <td class="td-marking">
+          {% if product.marking %}
+            {% if product.marking.technique %}{{ product.marking.technique | capitalize }}{% endif %}
+            {% if product.marking.nb_colors %} • {{ product.marking.nb_colors }} coul.{% endif %}
+            {% if product.marking.positions %} • {{ product.marking.positions | join(', ') }}{% endif %}
+          {% else %}—{% endif %}
+        </td>
+        <td class="td-qty">{{ product.quantity }}</td>
+        <td style="color:rgba(255,255,255,0.7)">
+          {% if product.unit_price %}{{ "%.3f"|format(product.unit_price) }} €{% else %}—{% endif %}
+        </td>
+        <td class="td-price">
+          {% if product.total_price %}{{ "%.2f"|format(product.total_price) }} €{% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="summary-total">
+    <div>
+      <div class="label">Total HTVA</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px">TVA 21% non comprise</div>
+    </div>
+    <div class="amount">{{ "%.2f"|format(grand_total) }} €</div>
+  </div>
+</div>
+
+<!-- CONDITIONS -->
+<div class="conditions">
+  <strong style="color:#475569">Conditions générales :</strong><br>
+  Prix HTVA (TVA 21% en sus) • Prix sous réserve de validation des projets définitifs (BAT) •
+  Délai de livraison indicatif, sous réserve des disponibilités de stock au moment de la commande •
+  Tolérance de quantité de production et de facturation : max. 10% • Paiement : 30 jours date de facturation •
+  Document généré par MLD QuoteGen
+</div>
+
+<!-- FOOTER -->
+<div class="pres-footer">
+  <div class="mld-sig">
+    <strong>MLD Product Media srl</strong>
+    <span>Parc artisanal de Cornemont — Rue de la Légende 45a — 4140 Sprimont</span>
+    <span>T. +32 (0)4 336 35 94 — www.mldconcept.com — info@mldconcept.com</span>
+  </div>
+  <div style="text-align:right">
+    <div>BE 0787 653 559</div>
+    <div>Généré le {{ date }}</div>
+  </div>
+</div>
+
+</body>
+</html>

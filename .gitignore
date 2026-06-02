@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+uploads/
+outputs/
+.env
+*.pdf
+*.png
+*.jpg
+.DS_Store
