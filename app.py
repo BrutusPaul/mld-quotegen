@@ -191,18 +191,8 @@ def generate():
             date=datetime.now().strftime("%d/%m/%Y"),
         )
 
-        if output_format == "pdf":
-            # Attempt weasyprint, fall back to HTML if not available
-            try:
-                from weasyprint import HTML as WeasyprintHTML
-                out_path = OUTPUT_DIR / f"presentation_{uuid.uuid4().hex[:8]}.pdf"
-                WeasyprintHTML(string=rendered_html, base_url=str(BASE_DIR)).write_pdf(str(out_path))
-                return send_file(str(out_path), as_attachment=True, download_name=f"MLD_{client_name}_offre.pdf")
-            except ImportError:
-                log.warning("WeasyPrint not available, returning HTML")
-                return rendered_html, 200, {"Content-Type": "text/html; charset=utf-8"}
-        else:
-            return rendered_html, 200, {"Content-Type": "text/html; charset=utf-8"}
+        # Always return HTML (use browser Print → Save as PDF for PDF export)
+        return rendered_html, 200, {"Content-Type": "text/html; charset=utf-8"}
 
     except Exception as e:
         log.exception("Generation failed: %s", e)
