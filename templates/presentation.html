@@ -606,21 +606,16 @@
 <div class="section">
 
   {% for product in products %}
-  <div class="product-card">
+  <div class="product-card" {% if not product.image_b64 %}style="grid-template-columns: 1fr"{% endif %}>
     <!-- Image area -->
+    {% if product.image_b64 %}
     <div class="product-image-area">
-      {% if product.image_b64 %}
-        <img src="data:image/png;base64,{{ product.image_b64 }}" alt="{{ product.name }}">
-        {% if product.has_logo %}
-        <div class="product-badge">✓ Logo client</div>
-        {% endif %}
-      {% else %}
-        <div class="no-image">
-          <span class="icon">🖼️</span>
-          <span>Image non disponible</span>
-        </div>
+      <img src="data:image/png;base64,{{ product.image_b64 }}" alt="{{ product.name }}">
+      {% if product.has_logo %}
+      <div class="product-badge">✓ Logo client</div>
       {% endif %}
     </div>
+    {% endif %}
 
     <!-- Info area -->
     <div class="product-info">
