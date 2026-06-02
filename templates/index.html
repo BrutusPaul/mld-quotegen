@@ -478,10 +478,10 @@
       </div>
       <div class="form-group" style="margin-top:16px">
         <div class="file-drop" id="sheetsDrop" ondragover="handleDrag(event, 'sheetsDrop')" ondragleave="removeDrag('sheetsDrop')" ondrop="handleDrop(event, 'sheetsFiles', 'sheetsList', true)">
-          <input type="file" name="supplier_sheets" id="sheetsFiles" accept=".pdf" multiple onchange="showFiles(this, 'sheetsList', true)">
+          <input type="file" name="supplier_sheets" id="sheetsFiles" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple onchange="showFiles(this, 'sheetsList', true)">
           <div class="drop-icon">📁</div>
           <div class="drop-text">Glissez les fiches fournisseur (PDF), ou cliquez</div>
-          <div class="drop-hint">Plusieurs fichiers autorisés • PDFs avec photos et specs</div>
+          <div class="drop-hint">Plusieurs fichiers autorisés • PDF, JPG ou PNG — une fiche par produit</div>
         </div>
         <div class="file-list" id="sheetsList"></div>
       </div>

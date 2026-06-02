@@ -45,6 +45,7 @@ app.config["MAX_CONTENT_LENGTH"] = MAX_CONTENT_LENGTH
 
 ALLOWED_PDF = {"pdf"}
 ALLOWED_IMG = {"png", "jpg", "jpeg", "webp", "svg"}
+ALLOWED_SHEET = {"pdf", "png", "jpg", "jpeg", "webp"}
 
 
 def allowed(filename: str, extensions: set) -> bool:
@@ -94,7 +95,7 @@ def generate():
     supplier_files = request.files.getlist("supplier_sheets")
     supplier_paths = []
     for sf in supplier_files:
-        if sf and sf.filename and allowed(sf.filename, ALLOWED_PDF):
+        if sf and sf.filename and allowed(sf.filename, ALLOWED_SHEET):
             supplier_paths.append(save_upload(sf, "_sheet"))
 
     logo_file = request.files.get("client_logo")
@@ -132,9 +133,21 @@ def generate():
             # Match to supplier sheet by index
             if i < len(supplier_paths):
                 sheet_path = supplier_paths[i]
-                log.info("Extracting images from supplier sheet %d: %s", i+1, sheet_path)
-                images = extract_images_from_pdf(str(sheet_path), min_size=80)
-                best = get_largest_image(images)
+                sheet_ext = str(sheet_path).rsplit(".", 1)[-1].lower()
+                log.info("Processing supplier sheet %d: %s", i+1, sheet_path)
+
+                # Direct image file — use it as-is
+                if sheet_ext in {"png", "jpg", "jpeg", "webp"}:
+                    from PIL import Image as PILImage
+                    import io as _io
+                    pil_img = PILImage.open(str(sheet_path)).convert("RGBA")
+                    buf = _io.BytesIO()
+                    pil_img.save(buf, format="PNG")
+                    product_img_bytes = buf.getvalue()
+                    best = {"data": product_img_bytes}
+                else:
+                    images = extract_images_from_pdf(str(sheet_path), min_size=80)
+                    best = get_largest_image(images)
 
                 if best:
                     product_img_bytes = best["data"]
